@@ -33,8 +33,13 @@ type GeoSpecVitestTestTask = {
 };
 
 declare module 'vitest' {
-  // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type, typescript/no-explicit-any -- Vitest's merge target is an interface with this exact generic default.
-  interface Matchers<T = any> extends GeoSpecVitestMatcherMethods {}
+  // Every GeoSpec matcher is asynchronous, so it returns a promise under any `R`. Vitest 5 changed this interface's
+  // parameters from Vitest 4's `<T = any>`, and a merge must repeat them exactly, which ties the peer to Vitest 5.
+  // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- Vitest's merge target is an interface with these exact parameters.
+  interface Matchers<
+    R extends void | Promise<void> = void | Promise<void>,
+    T = unknown,
+  > extends GeoSpecVitestMatcherMethods {}
 }
 
 /** Installed Vitest matcher map and lifecycle settlement hook. @public */
@@ -68,7 +73,7 @@ const frameworkResult = (state: MatcherState, report: GeoSpecCanonicalClaimRepor
 // Vitest's custom matcher wrapper creates the final assertion promise by
 // calling this thenable. Tracking that final promise is the only point where
 // ignored and explicitly awaited assertions can still be distinguished.
-// oxlint-disable unicorn/no-thenable, typescript/promise-function-async, promise/prefer-await-to-then, typescript/parameter-properties, typescript/no-restricted-types, typescript/no-floating-promises, tau-lint/no-async-iife -- Promise interposition is the Vitest 4.1 settlement seam; erasableSyntaxOnly forbids the preferred parameter properties.
+// oxlint-disable unicorn/no-thenable, typescript/promise-function-async, promise/prefer-await-to-then, typescript/parameter-properties, typescript/no-restricted-types, typescript/no-floating-promises, tau-lint/no-async-iife -- Promise interposition is Vitest's settlement seam (`MatcherState.task.promises`); erasableSyntaxOnly forbids the preferred parameter properties.
 class VitestPromiseTracker {
   private readonly task: GeoSpecVitestTestTask;
   private readonly tracked: Array<Promise<unknown>> = [];
