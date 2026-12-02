@@ -74,6 +74,7 @@ linkWorkspacePackages: false
 overrides:
   'axios@>=1.0.0 <1.20.0': 1.20.0
   'brace-expansion@>=4.0.0 <5.0.12': 5.0.12
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
   # mdast-util-to-markdown 2.2.0 serializes `strong` through a wrapper root,
   # which recurses forever under the Fumadocs 16.10 stringifier the docs site
   # uses for its Markdown projection. Hold the 2.1 line NanoRaster's site runs.
