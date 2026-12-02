@@ -153,16 +153,16 @@
   },
   "devDependencies": {
     "@gltf-transform/core": "catalog:",
-    "@vitest/coverage-v8": "catalog:vitest4",
+    "@vitest/coverage-v8": "catalog:",
     "fast-check": "catalog:",
-    "vitest": "catalog:vitest4",
-    "vitest-mock-extended": "catalog:vitest4"
+    "vitest": "catalog:",
+    "vitest-mock-extended": "catalog:"
   },
   "tau": {
     "skills": "./agent/skills.json"
   },
   "peerDependencies": {
-    "vitest": "^4.1.11"
+    "vitest": "^5.0.0"
   },
   "peerDependenciesMeta": {
     "vitest": {

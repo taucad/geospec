@@ -180,6 +180,16 @@ describe('GeoSpec Vitest adapter', () => {
     await expect(adapter.flush()).resolves.toBeUndefined();
   });
 
+  it("should register an unawaited assertion on Vitest's running test so the test settles it", async ({ task }) => {
+    install();
+    const before = task.promises?.length ?? 0;
+
+    const assertion = expect(subject).toHaveVolume({ value: 1 });
+
+    expect(task.promises).toHaveLength(before + 1);
+    await assertion;
+  });
+
   it('rejects asynchronous GeoSpec matchers in asymmetric positions', () => {
     install();
     const asymmetric = Reflect.get(expect, 'toHaveVolume') as (expected: unknown) => unknown;

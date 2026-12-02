@@ -18,7 +18,7 @@ catalog:
   '@types/react': 19.3.0
   '@types/react-dom': 19.3.0
   '@types/three': 0.186.0
-  '@vitest/coverage-v8': 5.0.3
+  '@vitest/coverage-v8': 5.1.2
   esbuild: 0.28.2
   eslint: 10.12.0
   eslint-plugin-import-x: 4.17.1
@@ -53,17 +53,9 @@ catalog:
   typescript: 5.9.3
   typescript-eslint: 8.71.1
   vite: 8.3.4
-  vitest: 5.0.3
+  vitest: 5.1.2
+  vitest-mock-extended: 6.0.1
   zod: 4.6.7
-
-# The `geospec` package's `geospec/vitest` adapter declares a Vitest 4 peer, so
-# its own suites and installed consumers run on the Vitest 4 line until that
-# peer range widens.
-catalogs:
-  vitest4:
-    '@vitest/coverage-v8': 4.1.11
-    vitest: 4.1.11
-    vitest-mock-extended: 4.0.0
 
 allowBuilds:
   '@napi-rs/cli': true
@@ -82,6 +74,7 @@ linkWorkspacePackages: false
 overrides:
   'axios@>=1.0.0 <1.20.0': 1.20.0
   'brace-expansion@>=4.0.0 <5.0.12': 5.0.12
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
   # mdast-util-to-markdown 2.2.0 serializes `strong` through a wrapper root,
   # which recurses forever under the Fumadocs 16.10 stringifier the docs site
   # uses for its Markdown projection. Hold the 2.1 line NanoRaster's site runs.
