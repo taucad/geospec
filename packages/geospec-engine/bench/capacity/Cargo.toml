@@ -17,7 +17,7 @@ test = true
 
 [dependencies]
 geospec-engine-native-core = { path = "../../rust" }
-serde_json = { version = "=1.0.143", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 
 [profile.release]
 debug = false

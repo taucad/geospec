@@ -80,7 +80,7 @@ export function projectCurrentM3Campaign(campaign) {
   assert.equal(new Set(campaign.rows.map((row) => row.id)).size, 352);
   const old = '"numericProfile":"geospec-demand-v5"';
   const current = '"numericProfile":"geospec-demand-v6"';
-  const definition = 'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350';
+  const definition = '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0';
   let plates = 0;
   let refusals = 0;
   const rows = campaign.rows.map((row) => {

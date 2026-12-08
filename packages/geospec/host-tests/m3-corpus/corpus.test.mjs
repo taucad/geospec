@@ -36,17 +36,17 @@ void test('should bind the existing F1 authority to the exact current profile an
         .replace('"registryVersion":4', '"registryVersion":5'),
     );
     assert.ok(
-      row.claimResult.canonicalUtf8.includes('d0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350'),
+      row.claimResult.canonicalUtf8.includes('40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0'),
     );
     assert.ok(
-      row.neutralResult.canonicalUtf8.includes('d0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350'),
+      row.neutralResult.canonicalUtf8.includes('40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0'),
     );
     assert.ok(row.claimResult.canonicalUtf8.includes(sha256(row.canonicalPlanUtf8)));
     for (const key of ['claimResult', 'neutralResult']) {
       let restored = row[key].canonicalUtf8
         .replace(sha256(row.canonicalPlanUtf8), sha256(prior.canonicalPlanUtf8))
         .replace(
-          'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350',
+          '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0',
           'cbf1df63a329f71fdc772938eb3a8a16f42d52983f82ccaf6966ea4182f4542c',
         );
       if (key === 'neutralResult') {
@@ -86,7 +86,7 @@ void test('should preserve every frozen M3 declaration with only exact profile, 
           ),
         },
         ...(row.capability === 'toSatisfyRationalPlate'
-          ? { verifierSourceHash: 'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350' }
+          ? { verifierSourceHash: '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0' }
           : {}),
         ...(QUERY_EVIDENCE_REFUSALS.includes(row.id) ? { status: 'refused' } : {}),
       },
@@ -163,7 +163,7 @@ void test('should assemble the frozen M3 corpus without crossing acceptance trac
 
 void test('should bind pinned definitions to the consumed engine binary bytes', () => {
   const definitions = {
-    f1: { path: 'f1.rs', sha256: 'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350' },
+    f1: { path: 'f1.rs', sha256: '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0' },
     f2: { path: 'f2.rs', sha256: '4beeda4833a7609b9b22f58e25df6554be61233f4eb5224320e69251f7a265d7' },
   };
   const binary = Buffer.concat([

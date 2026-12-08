@@ -21,7 +21,7 @@ import {
 } from './campaign.mjs';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const F1 = 'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350';
+const F1 = '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0';
 const F2 = '4beeda4833a7609b9b22f58e25df6554be61233f4eb5224320e69251f7a265d7';
 
 void test('should record the exact Tau source commit and every retained byte identity', () => {

@@ -15,7 +15,7 @@ geospec-engine-native-core = { path = "../../../rust" }
 # The facts layer's bracket box (P5) over its OCCT adapter, whose export
 # (native/facts/occt/export) this crate compiles with the bridge.
 geospec-facts = { path = "../../facts/core" }
-serde = { version = "=1.0.219", features = ["derive"] }
+serde = { version = "=1.0.229", features = ["derive"] }
 
 # native/occt/standard-mimalloc-allocator.patch sends OCCT's Standard::Allocate,
 # AllocateOptimal, Reallocate and Free to mimalloc's mi_* API on native targets.
@@ -32,7 +32,7 @@ cc = "=1.6.0"
 qualification = []
 
 [dev-dependencies]
-serde_json = { version = "=1.0.143", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 
 [[test]]
 name = "trimmed_cylinder"
