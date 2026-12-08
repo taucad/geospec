@@ -13,7 +13,7 @@ use geospec_engine_native_core::certificates::{
 use serde_json::{json, Value};
 
 const VERIFIER_SOURCE_HASH: &str =
-    include_str!("fixtures/current-profile-v6/verifier-source-hash.txt").trim_ascii_end();
+    include_str!("fixtures/f1-verifier-v7/verifier-source-hash.txt").trim_ascii_end();
 const NUMERIC_PROFILE: &str =
     include_str!("fixtures/current-profile-v6/numeric-profile.txt").trim_ascii_end();
 
@@ -36,42 +36,116 @@ fn relocated_source_path(path: &str) -> String {
 }
 
 #[test]
-fn successor_definition_binds_the_same_inventory_to_current_source_without_rewriting_v5() {
-    let current = include_str!("fixtures/current-profile-v6/f1-definition-records.json");
-    let historical = include_str!("fixtures/current-profile-v5/f1-definition-records.json");
+fn v6_definition_kept_the_v5_inventory_and_archives_without_rewriting_v5() {
+    let v6 = include_str!("fixtures/current-profile-v6/f1-definition-records.json");
+    let v5 = include_str!("fixtures/current-profile-v5/f1-definition-records.json");
+    assert_eq!(
+        sha256_hex(geospec_engine_native_core::canonicalize(v6.as_bytes()).unwrap()),
+        include_str!("fixtures/current-profile-v6/verifier-source-hash.txt").trim_ascii_end()
+    );
+    assert_eq!(
+        sha256_hex(v5),
+        include_str!("fixtures/current-profile-v5/verifier-source-hash.txt")
+    );
+    assert_ne!(v6, v5);
+    let v6: Vec<Value> = serde_json::from_str(v6).unwrap();
+    let v5: Vec<Value> = serde_json::from_str(v5).unwrap();
+    assert_eq!(v6.len(), 45);
+    assert_eq!(v6.len(), v5.len());
+    let mut archives = 0;
+    for (row, old) in v6.iter().zip(&v5) {
+        assert_eq!(row["path"], old["path"], "no inventory widening");
+        if row["path"].as_str().unwrap().starts_with("crates/") {
+            archives += 1;
+            assert_eq!(row, old, "unchanged lock-pinned archive authority");
+        }
+    }
+    assert_eq!(archives, 36);
+}
+
+/// v7 moves the lock-pinned serde archives past RUSTSEC-2026-0649 and
+/// RUSTSEC-2026-0650 (serde_json 1.0.157, serde 1.0.229). The owning sources
+/// and every other archive are the ones v6 bound.
+#[test]
+fn v7_definition_binds_current_source_and_changes_only_the_serde_archives() {
+    let current = include_str!("fixtures/f1-verifier-v7/f1-definition-records.json");
+    let previous = include_str!("fixtures/current-profile-v6/f1-definition-records.json");
     assert_eq!(
         sha256_hex(geospec_engine_native_core::canonicalize(current.as_bytes()).unwrap()),
         VERIFIER_SOURCE_HASH
     );
-    assert_eq!(
-        sha256_hex(historical),
-        include_str!("fixtures/current-profile-v5/verifier-source-hash.txt")
-    );
-    assert_ne!(current, historical);
     let current: Vec<Value> = serde_json::from_str(current).unwrap();
-    let historical: Vec<Value> = serde_json::from_str(historical).unwrap();
-    assert_eq!(current.len(), 45);
-    assert_eq!(current.len(), historical.len());
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let mut archives = 0;
-    let mut sources = 0;
-    for (row, old) in current.iter().zip(&historical) {
-        assert_eq!(row["path"], old["path"], "no inventory widening");
-        let path = row["path"].as_str().unwrap();
-        if path.starts_with("crates/") {
-            archives += 1;
-            assert_eq!(row, old, "unchanged lock-pinned archive authority");
-        } else {
-            sources += 1;
-            let bytes = std::fs::read(root.join(relocated_source_path(path))).unwrap();
-            assert_eq!(
-                sha256_hex(bytes),
-                row["sha256"],
-                "{path}: actual owning source"
-            );
+    let previous: Vec<Value> = serde_json::from_str(previous).unwrap();
+    let archives = |rows: &[Value]| -> std::collections::BTreeMap<String, Value> {
+        rows.iter()
+            .filter(|row| row["path"].as_str().unwrap().starts_with("crates/"))
+            .map(|row| {
+                (
+                    row["path"].as_str().unwrap().to_owned(),
+                    row["sha256"].clone(),
+                )
+            })
+            .collect()
+    };
+    let sources = |rows: &[Value]| -> Vec<String> {
+        rows.iter()
+            .map(|row| relocated_source_path(row["path"].as_str().unwrap()))
+            .filter(|path| !path.starts_with("crates/"))
+            .collect()
+    };
+    let (now, before) = (archives(&current), archives(&previous));
+    let removed: Vec<&str> = before
+        .keys()
+        .filter(|k| !now.contains_key(*k))
+        .map(String::as_str)
+        .collect();
+    let added: Vec<&str> = now
+        .keys()
+        .filter(|k| !before.contains_key(*k))
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        removed,
+        [
+            "crates/ryu-1.0.23.crate",
+            "crates/serde-1.0.219.crate",
+            "crates/serde_derive-1.0.219.crate",
+            "crates/serde_json-1.0.143.crate",
+        ]
+    );
+    assert_eq!(
+        added,
+        [
+            "crates/serde-1.0.229.crate",
+            "crates/serde_core-1.0.229.crate",
+            "crates/serde_derive-1.0.229.crate",
+            "crates/serde_json-1.0.157.crate",
+            "crates/syn-3.0.10.crate",
+            "crates/zmij-1.0.23.crate",
+        ]
+    );
+    for (path, hash) in &before {
+        if let Some(current) = now.get(path) {
+            assert_eq!(current, hash, "{path}: unchanged archive authority");
         }
     }
-    assert_eq!((archives, sources), (36, 9));
+    assert_eq!(sources(&current), sources(&previous), "no source widening");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let mut bound = 0;
+    for row in &current {
+        let path = row["path"].as_str().unwrap();
+        if path.starts_with("crates/") {
+            continue;
+        }
+        bound += 1;
+        let bytes = std::fs::read(root.join(path)).unwrap();
+        assert_eq!(
+            sha256_hex(bytes),
+            row["sha256"],
+            "{path}: actual owning source"
+        );
+    }
+    assert_eq!((now.len(), bound), (38, 9));
     let mut changed = current.clone();
     changed[0]["sha256"] = json!("0".repeat(64));
     assert_ne!(

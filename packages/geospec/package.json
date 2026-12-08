@@ -149,7 +149,7 @@
   "dependencies": {
     "esbuild": "catalog:",
     "geospec-engine": "workspace:*",
-    "zod": "catalog:"
+    "zod": "^4.1.0"
   },
   "devDependencies": {
     "@gltf-transform/core": "catalog:",

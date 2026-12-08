@@ -15,7 +15,7 @@ build = "build.rs"
 
 [dependencies]
 geospec-facts = { path = "../core" }
-serde_json = { version = "=1.0.143", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 
 # The OCCT prefix's Standard::Allocate goes to mimalloc on native targets
 # (native/occt/standard-mimalloc-allocator.patch), as in the OCCT crate.

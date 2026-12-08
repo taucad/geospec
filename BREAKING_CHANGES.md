@@ -44,6 +44,14 @@ then has the domain `axis-aligned-box-with-box-cavity` and
 witnesses' `materialInterval.method` is `validated-box-with-box-cavity`. Every
 other subject outside the box and cylinder domains still refuses.
 
+`toSatisfyRationalPlate` records a new `evidence.verifierSourceHash`,
+`40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0`, because
+the checker's source definition now binds serde_json 1.0.157 and serde 1.0.229
+(RUSTSEC-2026-0649 and RUSTSEC-2026-0650). The contract, status and every other
+evidence field are unchanged. Code that pins the former hash,
+`d0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350`, or whole
+result bytes for this assertion should re-pin.
+
 ## 0.3.0
 
 `GEOSPEC_EVIDENCE_UNSUPPORTED` is gone: every refusal that used it now uses

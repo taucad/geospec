@@ -33,7 +33,7 @@ const currentNumericProfile = '"numericProfile":"geospec-demand-v6"';
 const priorRegistryVersion = '"registryVersion":4';
 const currentRegistryVersion = '"registryVersion":5';
 const priorVerifierSourceHash = 'cbf1df63a329f71fdc772938eb3a8a16f42d52983f82ccaf6966ea4182f4542c';
-const currentVerifierSourceHash = 'd0af57f6550b508cc9fdb63b84180a554541ff3c7b8f53346ba1350449043350';
+const currentVerifierSourceHash = '40d461d66efcb4f073a89e3b1685bc1ea8dd3a6788c5d44fb496bc46838e07f0';
 
 /** @type {(name: string) => string} */
 const requiredEnvironment = (name) => {
