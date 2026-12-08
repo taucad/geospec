@@ -1,3 +1,15 @@
+## 0.7.1 (2026-12-08)
+
+### 🩹 Fixes
+
+- `geospec` depends on `zod` `^4.1.0` instead of exactly `4.6.7`, so a consumer on Zod 4.1.0 or later can share its copy instead of always installing a second under `geospec`. Zod stays internal: it validates diagnostics and the command exporter's protocol 1 reply, and no Zod schema or type is part of the public API. ([#158](https://github.com/taucad/geospec/pull/158))
+
+  The engine moves to serde_json 1.0.157 and serde 1.0.229 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The rational-plate checker's source definition binds those archives, so `toSatisfyRationalPlate` records a new `verifierSourceHash`; `BREAKING_CHANGES.md` has the migration.
+
+### ❤️ Thank You
+
+- Richard Fontein @rifont
+
 ## 0.7.0 (2026-12-02)
 
 ### 🚀 Features
